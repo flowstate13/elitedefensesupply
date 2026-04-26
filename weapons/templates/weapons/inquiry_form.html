@@ -1,0 +1,75 @@
+{% extends 'weapons/base.html' %}
+
+{% block title %}Submit Inquiry - Elite Defense Supply{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'weapon_detail' weapon.pk %}">{{ weapon.name }}</a></li>
+                    <li class="breadcrumb-item active">Submit Inquiry</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0"><i class="bi bi-envelope-plus"></i> Purchase Inquiry</h2>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Submit your purchase inquiry for <strong>{{ weapon.name }}</strong>. An officer will review your request and respond within 24-48 hours.
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Item Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Name:</strong> {{ weapon.name }}</p>
+                                <p><strong>Type:</strong> {{ weapon.get_weapon_type_display }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Price:</strong> ${{ weapon.price }}</p>
+                                <p><strong>Stock:</strong> {{ weapon.stock }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            <input type="number" name="quantity" class="form-control" id="quantity" min="1" max="{{ weapon.stock }}" value="1" required>
+                            <small class="text-muted">Maximum available: {{ weapon.stock }}</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message (Optional)</label>
+                            <textarea name="message" class="form-control" id="message" rows="4" placeholder="Add any additional information about your request..."></textarea>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> <strong>Note:</strong> All purchases are subject to approval by our compliance officer. You will be notified once your inquiry is reviewed.
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                <i class="bi bi-send"></i> Submit Inquiry
+                            </button>
+                            <a href="{% url 'weapon_detail' weapon.pk %}" class="btn btn-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

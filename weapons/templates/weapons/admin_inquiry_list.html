@@ -1,0 +1,73 @@
+{% extends 'weapons/base.html' %}
+
+{% block title %}Admin Inquiries - Elite Defense Supply{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">
+                <i class="bi bi-shield-lock"></i> Admin Inquiries
+            </h1>
+            <div class="btn-group mb-3" role="group">
+                <a href="{% url 'admin_inquiry_list' %}" class="btn {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+                <a href="{% url 'admin_inquiry_list' %}?status=pending" class="btn {% if status_filter == 'pending' %}btn-primary{% else %}btn-outline-primary{% endif %}">Pending</a>
+                <a href="{% url 'admin_inquiry_list' %}?status=approved" class="btn {% if status_filter == 'approved' %}btn-primary{% else %}btn-outline-primary{% endif %}">Approved</a>
+                <a href="{% url 'admin_inquiry_list' %}?status=rejected" class="btn {% if status_filter == 'rejected' %}btn-primary{% else %}btn-outline-primary{% endif %}">Rejected</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for inquiry in inquiries %}
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="card-title mb-0">{{ inquiry.weapon.name }}</h5>
+                        {% if inquiry.status == 'pending' %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                        {% elif inquiry.status == 'approved' %}
+                        <span class="badge bg-success">Approved</span>
+                        {% else %}
+                        <span class="badge bg-danger">Rejected</span>
+                        {% endif %}
+                    </div>
+                    <p class="card-text">
+                        <strong>User:</strong> {{ inquiry.user.username }}<br>
+                        <strong>Quantity:</strong> {{ inquiry.quantity }}<br>
+                        <strong>Total Price:</strong> ${{ inquiry.weapon.price|floatformat:2 }}<br>
+                        <strong>Submitted:</strong> {{ inquiry.created_at|date:"F d, Y H:i" }}
+                    </p>
+                    {% if inquiry.message %}
+                    <p class="card-text">
+                        <strong>User Message:</strong><br>
+                        <small>{{ inquiry.message }}</small>
+                    </p>
+                    {% endif %}
+                    {% if inquiry.response_message %}
+                    <div class="alert {% if inquiry.status == 'approved' %}alert-success{% else %}alert-danger{% endif %} mt-3">
+                        <strong>Officer Response:</strong><br>
+                        {{ inquiry.response_message }}
+                        {% if inquiry.reviewed_by %}
+                        <br><small class="text-muted">Reviewed by: {{ inquiry.reviewed_by.username }} on {{ inquiry.reviewed_at|date:"F d, Y H:i" }}</small>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if inquiry.status == 'pending' %}
+                    <a href="{% url 'inquiry_review' inquiry.pk %}" class="btn btn-primary btn-sm mt-2">
+                        <i class="bi bi-pencil-square"></i> Review Inquiry
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">No inquiries found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

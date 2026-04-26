@@ -1,0 +1,58 @@
+{% extends 'weapons/base.html' %}
+
+{% block title %}Categories - Elite Defense Supply{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">Categories</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for category in categories %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h4 class="card-title">
+                        <i class="bi bi-folder"></i> {{ category.name }}
+                    </h4>
+                    <p class="card-text">{{ category.description }}</p>
+                    <p class="card-text">
+                        <strong>{{ category.weapons.count }}</strong> items in this category
+                    </p>
+                    <p class="card-text text-muted small">
+                        Created: {{ category.created_at|date:"F d, Y" }}<br>
+                        Updated: {{ category.updated_at|date:"F d, Y" }}
+                    </p>
+                </div>
+                <div class="card-footer border-0">
+                    <a href="{% url 'weapon_list' %}?category={{ category.id }}" class="btn btn-primary w-100">
+                        View Weapons
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">No categories found.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex gap-2">
+                <a href="{% url 'category_create' %}" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i> Add New Category
+                </a>
+                <a href="{% url 'weapon_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Inventory
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

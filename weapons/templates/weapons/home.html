@@ -1,0 +1,90 @@
+{% extends 'weapons/base.html' %}
+
+{% block title %}Home - Elite Defense Supply{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center position-relative">
+        <h1 class="display-4 fw-bold">Elite Defense Supply</h1>
+        <p class="lead">Premium Tactical Equipment & Firearms for Discerning Professionals</p>
+        <a href="{% url 'weapon_list' %}" class="btn btn-primary btn-lg mt-4">
+            <i class="bi bi-crosshair"></i> Browse Inventory
+        </a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="bi bi-grid"></i> Equipment Categories
+            </h2>
+        </div>
+    </div>
+    <div class="row mb-5">
+        {% for category in categories %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title">
+                        <i class="bi bi-folder2-open"></i> {{ category.name }}
+                    </h5>
+                    <p class="card-text">{{ category.description|truncatewords:15 }}</p>
+                    <p class="card-text">
+                        <span class="badge bg-primary">{{ category.weapons.count }} items</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">No categories available yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="bi bi-lightning"></i> Latest Arrivals
+            </h2>
+        </div>
+    </div>
+    <div class="row">
+        {% for weapon in latest_weapons %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if weapon.image %}
+                <img src="{{ weapon.image.url }}" class="card-img-top" alt="{{ weapon.name }}">
+                {% else %}
+                <img src="https://via.placeholder.com/400x220/1a1a2e/667eea?text=No+Image" class="card-img-top" alt="{{ weapon.name }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ weapon.name }}</h5>
+                    <p class="card-text">
+                        <span class="badge bg-primary">{{ weapon.get_weapon_type_display }}</span>
+                        <span class="badge bg-secondary">{{ weapon.category.name }}</span>
+                    </p>
+                    <p class="card-text">{{ weapon.description|truncatewords:20 }}</p>
+                    <p class="card-text">
+                        <strong class="text-success">${{ weapon.price }}</strong>
+                        <span class="text-muted">| Stock: {{ weapon.stock }}</span>
+                    </p>
+                </div>
+                <div class="card-footer border-0">
+                    <a href="{% url 'weapon_detail' weapon.pk %}" class="btn btn-primary w-100">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-box-seam fs-1 text-muted"></i>
+            <p class="text-muted mt-3">No equipment available yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

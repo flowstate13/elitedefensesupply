@@ -1,0 +1,156 @@
+{% extends 'weapons/base.html' %}
+
+{% block title %}Inventory - Elite Defense Supply{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">
+                <i class="bi bi-box-seam"></i> Equipment Inventory
+            </h1>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card mb-5">
+        <div class="card-body">
+            <form method="GET" action="{% url 'weapon_list' %}">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <input type="text" name="q" class="form-control" placeholder="Search equipment..." value="{{ query }}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <select name="type" class="form-select">
+                            <option value="">All Types</option>
+                            <option value="rifle" {% if selected_type == 'rifle' %}selected{% endif %}>Rifle</option>
+                            <option value="pistol" {% if selected_type == 'pistol' %}selected{% endif %}>Pistol</option>
+                            <option value="shotgun" {% if selected_type == 'shotgun' %}selected{% endif %}>Shotgun</option>
+                            <option value="other" {% if selected_type == 'other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Weapon Grid -->
+    <div class="row">
+        {% for weapon in page_obj %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if weapon.image %}
+                <img src="{{ weapon.image.url }}" class="card-img-top" alt="{{ weapon.name }}">
+                {% else %}
+                <img src="https://via.placeholder.com/400x220/1a1a2e/667eea?text=No+Image" class="card-img-top" alt="{{ weapon.name }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ weapon.name }}</h5>
+                    <p class="card-text">
+                        <span class="badge bg-primary">{{ weapon.get_weapon_type_display }}</span>
+                        <span class="badge bg-secondary">{{ weapon.category.name }}</span>
+                    </p>
+                    <p class="card-text small">
+                        <strong>Manufacturer:</strong> {{ weapon.manufacturer }}<br>
+                        <strong>Caliber:</strong> {{ weapon.caliber }}
+                    </p>
+                    <p class="card-text">{{ weapon.description|truncatewords:15 }}</p>
+                    <p class="card-text">
+                        <strong class="text-success">${{ weapon.price }}</strong>
+                        <span class="text-muted">| Stock: {{ weapon.stock }}</span>
+                    </p>
+                </div>
+                <div class="card-footer border-0">
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'weapon_detail' weapon.pk %}" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                        {% if user.is_authenticated %}
+                        {% if user.is_staff %}
+                        <a href="{% url 'weapon_update' weapon.pk %}" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{% url 'weapon_delete' weapon.pk %}" class="btn btn-danger">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                        {% else %}
+                        <a href="{% url 'inquiry_create' weapon.pk %}" class="btn btn-success">
+                            <i class="bi bi-envelope-plus"></i>
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-3">No equipment found.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Previous</span>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active">
+                <span class="page-link">{{ num }}</span>
+            </li>
+            {% else %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}">{{ num }}</a>
+            </li>
+            {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}">Next</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Next</span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% if user.is_authenticated and user.is_staff %}
+    <div class="text-center mt-5">
+        <a href="{% url 'weapon_create' %}" class="btn btn-success btn-lg">
+            <i class="bi bi-plus-circle"></i> Add New Equipment
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
